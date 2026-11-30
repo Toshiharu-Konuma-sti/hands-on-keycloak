@@ -7,21 +7,21 @@
     - [前提(事前準備)](#前提事前準備)
     - [SAMLとOIDCの使い分け](#samlとoidcの使い分け)
         - [SAMLでのスコープ・ロールによる制御](#samlでのスコープロールによる制御)
-    - [NextcloudでSAML連携](#nextcloudでsaml連携)
+    - [NextcloudでSAML連携構築](#nextcloudでsaml連携構築)
         - [1. KeycloakにSAMLクライアントを作成する](#1-keycloakにsamlクライアントを作成する)
         - [2. NextcloudにSAMLの設定をする](#2-nextcloudにsamlの設定をする)
         - [3. 動作確認](#3-動作確認)
         - [4. (発展)部長のグループに管理設定を委任する](#4-発展部長のグループに管理設定を委任する)
         - [5. (発展)確認ポイント](#5-発展確認ポイント)
         - [トラブルシュート](#トラブルシュート)
-    - [GrafanaでOIDC連携](#grafanaでoidc連携)
+    - [GrafanaでOIDC連携構築](#grafanaでoidc連携構築)
         - [1. KeycloakにOIDCクライアントを作成する](#1-keycloakにoidcクライアントを作成する)
         - [2. GrafanaにOIDCの設定をする](#2-grafanaにoidcの設定をする)
         - [3. 動作確認](#3-動作確認-1)
         - [4. KeycloakのロールをGrafanaのロールにマッピングする](#4-keycloakのロールをgrafanaのロールにマッピングする)
         - [5. (発展)確認ポイント](#5-発展確認ポイント-1)
         - [トラブルシュート](#トラブルシュート-1)
-    - [独自実装した RP と RS で IdP 連携確認](#独自実装した-rp-と-rs-で-idp-連携確認)
+    - [独自実装した RP と RS で OAuth 連携確認](#独自実装した-rp-と-rs-で-oauth-連携確認)
         - [前提](#前提)
         - [スコープとロール](#スコープとロール)
         - [体験1: ログインして、トークンの中身を見る](#体験1-ログインしてトークンの中身を見る)
@@ -32,7 +32,7 @@
         - [まとめ(期待される結果)](#まとめ期待される結果)
         - [興味のある人向け: 仕組みを読む](#興味のある人向け-仕組みを読む)
         - [トラブルシュート](#トラブルシュート-2)
-    - [GoogleアカウントでID連携(フェデレーション)](#googleアカウントでid連携フェデレーション)
+    - [GoogleアカウントでID連携(フェデレーション)構築](#googleアカウントでid連携フェデレーション構築)
         - [1. GoogleでOAuthクライアントを作成する](#1-googleでoauthクライアントを作成する)
         - [2. KeycloakにGoogleを登録する](#2-keycloakにgoogleを登録する)
         - [3. 動作確認](#3-動作確認-2)
@@ -90,7 +90,7 @@
 
 1. アプリが片方にしか対応していない場合は、その方式にする。実務で最も多い決め方で、この演習のNextcloud(SAML)とGrafana(OIDC)も、各アプリの対応状況に合わせている。
 2. 両方に対応している場合は、特別な理由がなければOIDCにする。設定が簡単で、仕様も新しく、調べやすい。
-3. APIやモバイルアプリ、SPAを扱う場合は、OIDC(OAuth 2.0)が前提になる。「独自実装した RP と RS で IdP 連携確認」の体験(スコープとロール)も、OIDCだからできる。
+3. APIやモバイルアプリ、SPAを扱う場合は、OIDC(OAuth 2.0)が前提になる。「独自実装した RP と RS で OAuth 連携確認」の体験(スコープとロール)は、アクセストークンで権限を制御するOAuth 2.0の仕組みで、SAMLではなくOIDC(OAuth 2.0)側の考え方になる。
 4. 稼働中のSAML連携がある、取引先や外部のSaaSがSAMLを要求している場合は、SAMLを使い続ける。
 
 Keycloakは、1つのレルムにSAMLとOIDCのクライアントを混在させられる。
@@ -111,12 +111,12 @@ OIDCのスコープやロールに相当することは、SAMLでも、属性(At
 - スコープが無いため、連携先が「何を受け取るか」を要求することはできない。IdP側で、クライアントごとに出力する属性をマッパーで固定する。
   KeycloakではSAMLクライアントにもClient scopesがあり、属性の出力セットとして使えるが、リクエストごとに変えることはできない。
 - IdPの役割は、ロールやグループを属性として渡すところまで。渡された属性を権限にどう反映するかは、連携先(SP)の機能による。
-  Nextcloudでは、`user_saml`の[属性マッピング]にある「グループにマップする属性」で、SAML属性をNextcloudのグループに対応づけられる。(「NextcloudでSAML連携」の手順2で、実際に設定する)
+  Nextcloudでは、`user_saml`の[属性マッピング]にある「グループにマップする属性」で、SAML属性をNextcloudのグループに対応づけられる。(「NextcloudでSAML連携構築」の手順2で、実際に設定する)
 - ログイン自体をIdP側で制限することもできる(特定のロールを持つユーザだけに許可する等)が、OIDCほど手軽ではない。実務では「属性を渡し、SP側で制御する」形が主流。
 - 手順1-8で外した`role_list`は、ロールごとに同名の`Role`属性を複数出力する標準の仕組み。Nextcloudではエラーになるため、ロールは、別のマッパーで別名(例: `groups`)の1つの属性にまとめて渡す。(手順1-10)
 
 
-### NextcloudでSAML連携
+### NextcloudでSAML連携構築
 
 Keycloakが IdP(Identity Provider)、Nextcloudが SP(Service Provider) になる。
 Nextcloudはコンテナ初回起動時に自動インストールされ、`user_saml`アプリ(8.5.0)も導入済み。
@@ -319,7 +319,7 @@ Nextcloudには、Grafanaの`Admin/Editor/Viewer`のような名前付きのロ�
        $ docker exec -u www-data nextcloud php occ config:app:set user_saml type --value=""
 
 
-### GrafanaでOIDC連携
+### GrafanaでOIDC連携構築
 
 KeycloakがOP(OpenID Provider)、GrafanaがRP(Relying Party)になる。
 Grafana側の設定は、管理画面(Generic OAuth)から行う。
@@ -410,7 +410,7 @@ Keycloakのレルムロールは、アクセストークンの`realm_access.role
        (一般社員(`staff.sios`)は`Viewer`で正しい)
 
 
-### 独自実装した RP と RS で IdP 連携確認
+### 独自実装した RP と RS で OAuth 連携確認
 
 SAMLやOIDCの設定を体験する演習とは違い、ここは「できあがった構成を動かして観察する」演習。
 設定は不要。ブラウザで操作し、画面に表示される通信の内容を見ながら、スコープとロールの違いを理解する。
@@ -423,8 +423,8 @@ SAMLやOIDCの設定を体験する演習とは違い、ここは「できあが
     ▼
  Relying Party(RP) ──(3)codeをトークンに交換──▶ Keycloak
     │
-    └──(5)アクセストークンを付けて API を呼ぶ──▶ Resource Server(RS)
-                                                  └ トークンのスコープとロールで許可/拒否を判断
+    └──(5)アクセストークンを付けて API をリクエスト──▶ Resource Server(RS)
+                                                        └ トークンのスコープとロールで許可/拒否を判断
 ```
 
 - RP: http://localhost:8222/ (Spring MVC + Thymeleaf。Authorization Code + PKCE を手書きで実装)
@@ -499,9 +499,10 @@ RSの各APIは、次の条件で許可を判断する。(`ExpenseController`の`
 
 #### 体験2: 一覧を見て、申請してみる(スコープ)
 
-体験1のログインのまま、[APIを呼ぶ]を試す。
+体験1のログインのまま、[APIをリクエスト]を試す。
 結果はボタンのすぐ下に表示される。ページは読み直されないため、スクロール位置はそのままで、何度でも続けて試せる。
 (最新の結果と、これまでの呼び出しの履歴、下の「通信のトレース」が更新される)
+ボタンは罫線で区切り、色は主に使うアプリの目安を示す。緑は経費申請アプリ向け、オレンジは経費承認アプリ向け、青の`whoami`は共通。どのボタンも、選んだアプリに関係なく押せる。
 
 1. `GET 経費の一覧(自分の分)`を押す。→ **200**。`expenses:read`とロール`my-staff-role`があるため。staff.siosが申請した2件が返る。
 2. `POST 経費を申請する`を押す。→ **403**。レスポンスの`required`と`granted`を見比べる。申請に必要な`expenses:write`が、このトークンには無い。
@@ -606,7 +607,7 @@ RSの各APIは、次の条件で許可を判断する。(`ExpenseController`の`
     -> `docker compose restart relying-party resource-server`で、ソースを取り込み直す。
 
 
-### GoogleアカウントでID連携(フェデレーション)
+### GoogleアカウントでID連携(フェデレーション)構築
 
 Google が IdP、Keycloak が「ブローカー」(Googleに対してはRP、アプリに対してはIdP)になる。
 Keycloakのログイン画面で[Google]を選ぶと、Googleのログイン画面に移り、認証に成功すると、Keycloakに対応するユーザが作られる。

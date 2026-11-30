@@ -2,13 +2,13 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<!-- 「2. APIを呼ぶ」の結果欄。ページ全体を読み直さずに、JavaScript(fetch)がこの部分だけを差し替える -->
+<!-- 「2. APIをリクエスト」の結果欄。ページ全体を読み直さずに、JavaScript(fetch)がこの部分だけを差し替える -->
 <div th:fragment="apiResult" id="api-result">
 	<p class="note" th:if="${latest == null}">上のボタンを押すと、ここに結果が表示される。</p>
 	<div th:if="${latest != null}" class="result flash" th:classappend="${latest.statusClass()}">
 		<h3>
 			最新の結果
-			<span class="badge" th:classappend="${latest.statusClass()}" th:text="${latest.status()}"></span>
+			<span class="badge" th:classappend="${latest.statusClass()}" th:text="${latest.statusLabel()}"></span>
 			<code th:text="${latest.method() + ' ' + latest.path()}"></code>
 		</h3>
 		<p th:if="${latest.message() != null}" th:text="${latest.message()}"></p>
@@ -18,7 +18,7 @@
 			<tr><th>Tokenが持つロール</th><td><span class="tag role" th:each="r : ${latest.grantedRoles()}" th:text="${r}"></span></td></tr>
 		</table>
 		<details open>
-			<summary th:text="${'APIを呼ぶ: ' + latest.method() + ' ' + latest.path() + '  →  ' + latest.status()}"></summary>
+			<summary th:text="${'APIをリクエスト: ' + latest.method() + ' ' + latest.path() + '  →  ' + latest.statusLabel()}"></summary>
 			<p class="note">Access TokenをAuthorizationヘッダに付けて、Resource Serverを呼ぶ。許可するかどうかは、RSがTokenの中身で判断する。</p>
 			<b>リクエスト</b>
 			<pre th:text="${latest.request()}"></pre>
@@ -33,7 +33,7 @@
 			<tr th:each="h : ${history}">
 				<td th:text="${h.seq()}"></td>
 				<td th:text="${h.method() + ' ' + h.path()}"></td>
-				<td><span class="badge" th:classappend="${h.statusClass()}" th:text="${h.status()}"></span></td>
+				<td><span class="badge" th:classappend="${h.statusClass()}" th:text="${h.statusLabel()}"></span></td>
 			</tr>
 		</table>
 	</div>

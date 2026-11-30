@@ -35,13 +35,19 @@ th { background: #eee; white-space: nowrap; }
 td { background: #fff; }
 table.compact th, table.compact td { padding: .15em .5em; }
 table.compact .tag { font-size: 1em; }
-button { min-width: 8em; padding: .5em 1.4em; border: none; border-radius: 50px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; font-size: .95em; font-weight: 600; cursor: pointer; box-shadow: 0 4px 0 #4f3a7a, 0 6px 10px rgba(79, 58, 122, .35); transition: transform .08s ease, box-shadow .08s ease, filter .2s ease; }
+button { min-width: 8em; padding: .5em 1.4em; border: none; border-radius: 50px; background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); color: #fff; font-size: .95em; font-weight: 600; cursor: pointer; box-shadow: 0 4px 0 #4f3a7a, 0 6px 10px rgba(79, 58, 122, .35); transition: transform .08s ease, box-shadow .08s ease, filter .2s ease; }
 button:hover { filter: brightness(1.08); }
 /* 押し込まれる表現: 本体を下げ、下の影を縮める */
 button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #4f3a7a, 0 2px 4px rgba(79, 58, 122, .35); }
 button:disabled { opacity: .6; cursor: default; }
 .api form.api-form { display: block; }
 .api form.api-form button { width: 100%; }
+.api-list hr { grid-column: 1 / -1; width: 100%; margin: .2em 0; border: none; border-top: 2px solid #ccc; }
+/* 主に使うアプリの目安で色分けする。色は画面のテーマ色(申請=緑、承認=オレンジ)に合わせる */
+button.group-claim { background: linear-gradient(135deg, #2f8f5b 0%, #7cc99c 100%); box-shadow: 0 4px 0 #1f6b43, 0 6px 10px rgba(31, 107, 67, .35); }
+button.group-claim:active:not(:disabled) { box-shadow: 0 1px 0 #1f6b43, 0 2px 4px rgba(31, 107, 67, .35); }
+button.group-approval { background: linear-gradient(135deg, #b84a00 0%, #f0922d 100%); box-shadow: 0 4px 0 #8a3600, 0 6px 10px rgba(138, 54, 0, .35); }
+button.group-approval:active:not(:disabled) { box-shadow: 0 1px 0 #8a3600, 0 2px 4px rgba(138, 54, 0, .35); }
 .note { color: #555; font-size: .9em; }
 .tag { display: inline-block; background: #e3f1ea; border: 1px solid #9c9; border-radius: 3px; padding: 0 .4em; margin: .1em; font-size: .9em; }
 .role { background: #fdeccd; border-color: #db8; }

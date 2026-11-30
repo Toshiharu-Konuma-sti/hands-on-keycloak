@@ -29,7 +29,7 @@ public class HttpSender {
 		return send(http.post().uri(url).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(form));
 	}
 
-	// アクセストークンをAuthorizationヘッダに付けて、APIを呼ぶ
+	// アクセストークンをAuthorizationヘッダに付けて、APIをリクエストする
 	public Response callApi(String method, String url, String accessToken, String body) {
 		RestClient.RequestHeadersSpec<?> request;
 		if (method.equals("GET")) {

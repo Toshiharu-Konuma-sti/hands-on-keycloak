@@ -17,7 +17,7 @@
 <nav class="menu" th:if="${loggedIn}">
 	<p class="side-title">メニュー</p>
 	<a href="#token">取得したトークンの中身</a>
-	<a href="#api">APIを呼ぶ</a>
+	<a href="#api">APIをリクエスト</a>
 	<a href="#trace-section">通信のトレース</a>
 </nav>
 <section class="login">
@@ -160,25 +160,28 @@
 </section>
 
 <section id="api" th:if="${loggedIn}">
-	<h2>2. APIを呼ぶ</h2>
+	<h2>2. APIをリクエスト</h2>
 	<p class="note flush">セッションの Access Token が持つ権限：</p>
 	<ul class="token-summary">
 		<li>スコープ: <span class="tag" th:each="s : ${scopes}" th:text="${s}"></span></li>
 		<li>ロール: <span class="tag role" th:each="r : ${roles}" th:text="${r}"></span></li>
 	</ul>
 	<div class="api-list">
-		<div class="api" th:each="a, it : ${apis}">
+		<th:block th:each="a, it : ${apis}">
+		<hr th:if="${it.index > 0 and apis[it.index - 1].group() != a.group()}">
+		<div class="api">
 			<form class="inline api-form" method="post" th:id="'api-form-' + ${it.index}" th:action="@{/call}">
 				<input type="hidden" name="method" th:value="${a.method()}">
 				<input type="hidden" name="path" th:value="${a.path()}">
-				<button type="submit" th:text="${a.label()}"></button>
+				<button type="submit" th:class="${'group-' + a.group()}" th:text="${a.label()}"></button>
 			</form>
 			<code th:unless="${a.needsId()}" th:text="${a.method() + ' ' + a.path()}"></code>
 			<code th:if="${a.needsId()}"><span th:text="${a.method() + ' ' + #strings.substringBefore(a.path(), '{id}')}"></span><input type="number" name="id" value="1" min="1" title="経費ID" th:attr="form='api-form-' + ${it.index}"><span th:text="${#strings.substringAfter(a.path(), '{id}')}"></span></code>
 			<span class="note rule" th:text="'必要な条件: ' + ${a.rule()}"></span>
 		</div>
+		</th:block>
 	</div>
-	<p class="note">結果は、ボタンの下に表示される。200なら許可、403なら条件を満たしていない。</p>
+	<p class="note">ボタンの色は、主に使うアプリの目安。緑は経費申請アプリ向け、オレンジは経費承認アプリ向け、青は共通。どのボタンも、アプリに関係なく押せる。</p>
 	<div th:replace="~{fragments :: apiResult}"></div>
 </section>
 
