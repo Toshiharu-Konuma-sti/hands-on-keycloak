@@ -22,6 +22,37 @@ services:
       retries: 60
     restart: unless-stopped
 
+  nextcloud:
+    container_name: nextcloud
+    image: nextcloud:34.0.3
+    env_file:
+      - .env-nextcloud
+    volumes:
+      # 初回インストール後にSAML連携用の`user_saml`アプリを導入する(IdP/SP設定は体験者が行う)
+      - ./nextcloud/post-installation:/docker-entrypoint-hooks.d/post-installation:ro
+    networks:
+      - external
+    ports:
+      - 8081:80
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:13.0.1
+    env_file:
+      - .env-grafana
+    networks:
+      - external
+    ports:
+      - 3000:3000
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    restart: unless-stopped
+
 #  以下の2つは、RPとRSを体験するためのアプリ(webapp/ のGradleマルチプロジェクト)。
 #  ソースを読み取り専用で取り込み、コンテナ内でビルドして起動する。
 #  初回はライブラリの取得に数分かかる(以降はGradleキャッシュのボリュームで高速化)。
@@ -56,43 +87,6 @@ services:
       - gradle-cache-rp:/root/.gradle
     working_dir: /webapp
     command: sh -c "rm -rf /webapp/*/src && cp -a /src/. /webapp/ && ./gradlew :relying-party:bootRun --console=plain"
-    depends_on:
-      keycloak:
-        condition: service_healthy
-    restart: unless-stopped
-
-  grafana:
-    container_name: grafana
-    image: grafana/grafana:13.0.1
-    environment:
-      # OIDC連携(Generic OAuth)はハンズオン体験者がGrafanaの管理画面から設定する。リダイレクトURIの生成に必要なため、ここだけ設定しておく
-      GF_SERVER_ROOT_URL: http://localhost:3000/
-      GF_SECURITY_ADMIN_PASSWORD: password
-    networks:
-      - external
-    ports:
-      - 3000:3000
-    depends_on:
-      keycloak:
-        condition: service_healthy
-    restart: unless-stopped
-
-  nextcloud:
-    container_name: nextcloud
-    image: nextcloud:34.0.3
-    environment:
-      # SQLITE_DATABASEが無いと自動インストールされず、フックも実行されない
-      SQLITE_DATABASE: nextcloud
-      NEXTCLOUD_ADMIN_USER: admin
-      NEXTCLOUD_ADMIN_PASSWORD: password
-      NEXTCLOUD_TRUSTED_DOMAINS: localhost
-    volumes:
-      # 初回インストール後にSAML連携用の`user_saml`アプリを導入する(IdP/SP設定は体験者が行う)
-      - ./nextcloud/post-installation:/docker-entrypoint-hooks.d/post-installation:ro
-    networks:
-      - external
-    ports:
-      - 8081:80
     depends_on:
       keycloak:
         condition: service_healthy
