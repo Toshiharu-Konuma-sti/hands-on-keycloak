@@ -16,7 +16,7 @@ echo "\n### START: Create a realm ##########"
 call_create_realm $KC_URL $AC_TOKEN $MY_REALM
 
 # 同意画面に表示する、アプリ名とスコープ名の日英の文言。
-# step02(スコープ)とstep04(クライアント)から、このキーを ${キー} の形式で参照する。
+# step03(スコープ)とstep05(クライアント)から、このキーを ${キー} の形式で参照する。
 echo "\n### START: Register message texts for the consent screen ##########"
 call_import_localization $KC_URL $AC_TOKEN $MY_REALM "ja" '{
 	"client_app_expense_claim": "経費申請アプリ (app-expense-claim)",

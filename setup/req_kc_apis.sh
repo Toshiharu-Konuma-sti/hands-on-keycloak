@@ -24,6 +24,53 @@ call_fetch_master_access_token()
 }
 # }}}
 
+# {{{ call_set_unmanaged_attribute_policy()
+# $1: Admin REST API Host
+# $2: access token
+# $3: realm's name
+# $4: policy (ENABLED, ADMIN_EDIT, ADMIN_VIEW) or empty to disable (default)
+call_set_unmanaged_attribute_policy()
+{
+	JSON=$(curl -s \
+		"$1/admin/realms/$3/users/profile" \
+		-H "Authorization: Bearer $2" | \
+		jq --arg policy "$4" 'if $policy == "" then del(.unmanagedAttributePolicy) else .unmanagedAttributePolicy = $policy end')
+
+	curl -v -X PUT \
+		"$1/admin/realms/$3/users/profile" \
+		-H "Authorization: Bearer $2" \
+		-H "Content-Type: application/json" \
+		-d "$JSON"
+}
+# }}}
+
+# {{{ call_remove_temporary_admin_flag()
+# Remove the "is_temporary_admin" attribute, which triggers the temporary admin warning in the Admin Console.
+# The realm's unmanaged attribute policy must allow editing (e.g. ADMIN_EDIT).
+# $1: Admin REST API Host
+# $2: access token
+# $3: realm's name
+# $4: username
+call_remove_temporary_admin_flag()
+{
+	USER_ID=$(curl -s \
+		"$1/admin/realms/$3/users?username=$4&exact=true" \
+		-H "Authorization: Bearer $2" | \
+		jq -r ".[0].id")
+
+	JSON=$(curl -s \
+		"$1/admin/realms/$3/users/$USER_ID" \
+		-H "Authorization: Bearer $2" | \
+		jq "del(.attributes.is_temporary_admin)")
+
+	curl -v -X PUT \
+		"$1/admin/realms/$3/users/$USER_ID" \
+		-H "Authorization: Bearer $2" \
+		-H "Content-Type: application/json" \
+		-d "$JSON"
+}
+# }}}
+
 # {{{ call_create_realm()
 # $1: Admin REST API Host
 # $2: access token
