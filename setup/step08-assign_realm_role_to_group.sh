@@ -10,7 +10,7 @@ CUR_DIR=$(cd $(dirname $0); pwd)
 call_show_start_banner
 
 echo "\n### START: Get an access token ##########"
-AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KEYCLOAK_ADMIN} ${KEYCLOAK_ADMIN_PASSWORD})
+AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAME} ${KC_BOOTSTRAP_ADMIN_PASSWORD})
 
 echo "\n### START: Get groups ##########"
 JSON_GRP=$(call_get_groups $KC_URL $AC_TOKEN $MY_REALM)

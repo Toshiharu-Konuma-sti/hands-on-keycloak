@@ -10,7 +10,7 @@ CUR_DIR=$(cd $(dirname $0); pwd)
 call_show_start_banner
 
 echo "\n### START: Get Access Token ##########"
-AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KEYCLOAK_ADMIN} ${KEYCLOAK_ADMIN_PASSWORD})
+AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAME} ${KC_BOOTSTRAP_ADMIN_PASSWORD})
 
 echo "\n### START: Get clients ##########"
 JSON_CLT=$(call_get_clients $KC_URL $AC_TOKEN $MY_REALM)

@@ -2,7 +2,7 @@ services:
 
   keycloak:
     container_name: keycloak
-    image: quay.io/keycloak/keycloak:26.7.3
+    image: quay.io/keycloak/keycloak:26.8
     command: start-dev
     env_file:
       - .env-keycloak
