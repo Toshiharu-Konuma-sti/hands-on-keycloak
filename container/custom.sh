@@ -57,6 +57,8 @@ show_url()
  *   - Grafana:         http://localhost:3000
  *   - Relying Party:   http://localhost:8222
  *   - Resource Server: http://localhost:8111/apis/whoami (needs an access token)
+ *   - Maildev:         http://localhost:1080 (mails sent by Keycloak)
+ *   - Google Cloud:    https://console.developers.google.com
  ***********************************************************/
 
 EOS

@@ -56,6 +56,11 @@
     | Keycloak  | http://localhost:8080/ | admin / password (masterレルム管理者)   |
     | Nextcloud | http://localhost:8081/ | admin / password (ローカル管理者)       |
     | Grafana   | http://localhost:3000/ | admin / password (ローカル管理者)       |
+    | Maildev   | http://localhost:1080/ | 認証なし (Keycloakが送信したメールを宛先問わず受信) |
+
+- `handson`レルムは「Verify email」が有効で、SMTPはMaildevに向けてある。(Admin Consoleの[Realm settings] > [Login] / [Email]タブ)
+  自己登録したユーザには確認メールが送信されるので、Maildevで開いてリンクをクリックする。
+  初期ユーザ(下記3名)はメール確認済みで作成される。
 
 - 連携後にログインするKeycloakのユーザ(`handson`レルム)。
 

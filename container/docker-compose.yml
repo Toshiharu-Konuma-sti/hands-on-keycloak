@@ -22,6 +22,16 @@ services:
       retries: 60
     restart: unless-stopped
 
+  # Keycloakが送信するメール(宛先ドメイン問わず)をすべて受信して、Web UIで確認できる開発用SMTPサーバ
+  maildev:
+    container_name: maildev
+    image: maildev/maildev:2.2.1
+    networks:
+      - external
+    ports:
+      - 1080:1080
+    restart: unless-stopped
+
   nextcloud:
     container_name: nextcloud
     image: nextcloud:34.0.3
