@@ -14,7 +14,7 @@ AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAM
 echo "\n### START: Create client scopes ##########"
 call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "read:my-scope"
 call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "write:my-scope"
-# 同意画面の文言は、step02で登録したキー(${...})を渡す。表示は日英で切り替わる
+# 同意画面の文言は、Localization登録したキー(${...})を渡す。表示は日英で切り替わる
 call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:read" '${scope_expenses_read}'
 call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:write" '${scope_expenses_write}'
 call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:approve" '${scope_expenses_approve}'

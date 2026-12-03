@@ -586,7 +586,7 @@ RSの各APIは、次の条件で許可を判断する。(`ExpenseController`の`
 | 403のときに理由を返す処理                      | `webapp/resource-server/.../controller/ForbiddenAdvice.java`                        |
 | 宛先(aud)の検証                                | `webapp/resource-server/src/main/resources/application.yaml`の`audiences`          |
 | 条件の組み合わせごとのテスト                   | `webapp/resource-server/src/test/.../AccessControlTests.java`                       |
-| Keycloak側の設定(スコープ、audience、クライアント、ロール、グループ)  | `setup/step03〜step11`                                                              |
+| Keycloak側の設定(スコープ、audience、クライアント、ロール、グループ)  | `setup/step04〜step12`                                                              |
 
 試してみること:
 - `ExpenseController`の`@PreAuthorize`を変更し(例: `my-director-role`を`my-manager-role`に)、以下で反映して、結果の違いを見る。
@@ -607,7 +607,7 @@ RSの各APIは、次の条件で許可を判断する。(`ExpenseController`の`
 - ログイン後に「IDトークンの検証」が`NG`になる(`iss`が一致しない)
     -> Keycloakが`KC_HOSTNAME`の設定なしで起動している。`./CREATE_CONTAINER.sh`でコンテナを作り直す。
 - Keycloakで`Invalid parameter: redirect_uri`と表示される
-    -> クライアントの`Valid redirect URIs`が`http://localhost:8222/*`でない。`setup/step05`で作成したクライアントを使う。
+    -> クライアントの`Valid redirect URIs`が`http://localhost:8222/*`でない。`setup/step06`で作成したクライアントを使う。
 - ログイン後、APIがすべて401になる
     -> RSの`issuer-uri`と、トークンの`iss`が一致していない。(上記の`KC_HOSTNAME`の件)
 - ソースを変更したのに反映されない
