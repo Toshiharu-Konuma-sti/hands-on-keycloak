@@ -306,6 +306,36 @@ call_create_group()
 }
 # }}}
 
+# {{{ call_add_default_group()
+# Users created afterwards (self-registration, admin, identity brokering) join this group automatically.
+# $1: Admin REST API Host
+# $2: access token
+# $3: realm's name
+# $4: group's id
+call_add_default_group()
+{
+	curl -v -X PUT \
+		"$1/admin/realms/$3/default-groups/$4" \
+		-H "Authorization: Bearer $2"
+}
+# }}}
+
+# {{{ call_get_default_groups()
+# $1: Admin REST API Host
+# $2: access token
+# $3: realm's name
+call_get_default_groups()
+{
+	JSON=$(curl -v \
+		"$1/admin/realms/$3/default-groups" \
+		-H "Authorization: Bearer $2" | \
+		tee /dev/tty | \
+		jq)
+
+	echo "$JSON"
+}
+# }}}
+
 # {{{ call_get_groups()
 # $1: Admin REST API Host
 # $2: access token

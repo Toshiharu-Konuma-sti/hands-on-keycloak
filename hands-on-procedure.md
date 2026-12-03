@@ -36,7 +36,7 @@
         - [1. GoogleでOAuthクライアントを作成する](#1-googleでoauthクライアントを作成する)
         - [2. KeycloakにGoogleを登録する](#2-keycloakにgoogleを登録する)
         - [3. 動作確認](#3-動作確認-2)
-        - [4. (発展)連携したユーザにロールを付ける](#4-発展連携したユーザにロールを付ける)
+        - [4. (発展)連携したユーザを、一般社員から課長に昇進させる](#4-発展連携したユーザを一般社員から課長に昇進させる)
         - [5. (発展)確認ポイント](#5-発展確認ポイント-2)
         - [トラブルシュート](#トラブルシュート-3)
 
@@ -66,6 +66,8 @@
     | boss.sios   | boss.sios   | 部長   | my-director-role (my-manager-roleとmy-staff-roleを含む)             |
 
     上位のロールは下位のロールを含む(複合ロール)。トークンには、含まれるロールもすべて展開されて入る。
+
+    新規に作られるユーザ(ログイン画面からの自己登録、Google等のIDフェデレーション)は、最初は一般社員(`my-staff-grp`)になる。(デフォルトグループ)
 
 - ブラウザからのアクセスは`localhost`、コンテナ間(サーバ間)の通信はコンテナ名(`keycloak`)を使う点に注意する。
 
@@ -667,20 +669,24 @@ Google Cloudコンソールの画面は、見直しが入ることがある。�
 6. 別のウィンドウで管理画面を開き、[Users]に、Googleのメールアドレスのユーザが作られていることを確認する。
     - そのユーザの[Identity provider links]タブに、`google`の連携が出ている。
 
-#### 4. (発展)連携したユーザにロールを付ける
+#### 4. (発展)連携したユーザを、一般社員から課長に昇進させる
 
-Googleの連携で作られたユーザは、`my-staff-role`などのロールを持たない。
-そのため、Googleのユーザで前の章のRP(独自実装したRPとRS)を使うと、ロールが必要なAPIは、403になる。ロールは、グループに入れて付ける。
+Googleの連携で作られたユーザは、`setup`で設定済みの「デフォルトグループ」により、最初から`my-staff-grp`(一般社員)に入る。
+(新規ユーザの作成時に自動で入る。Googleの連携のほか、ログイン画面からの自己登録や、管理者が作ったユーザも同じ。確認は[Realm settings] > [User registration] > [Default groups])
+昇進は、管理者がユーザを上位のグループに入れて行う。
 
-1. 手動で付ける場合: [Users] > 手順3-6のユーザ > [Groups] > [Join group]で、`my-staff-grp`に追加する。
-2. 初回のログイン時に、自動で付ける場合: [Identity providers] > [google] > [Mappers] > [Add mapper]で、以下を入力して[Save]する。
-    - Name        : staff-group
-    - Sync mode override : Import
-    - Mapper type : Hardcoded Group
-    - Group       : /my-staff-grp
-    - これは、これから作られるユーザに効く。作成済みのユーザには効かない。(手動で追加するか、ユーザを削除して作り直す)
-3. 確認する。RPの画面(http://localhost:8222/)でアプリを選んで[ログイン]し、Keycloakのログイン画面の[Google]を押して、Googleでログインする。
-   [取得したトークンの中身]のロールに、`my-staff-role`が入っている。
+1. 手順3の動作確認で作られたユーザの、グループを確認する。[Users] > 該当のユーザ > [Groups]に、`my-staff-grp`が入っている。
+    - 手順3より前に作ったユーザには、デフォルトグループは付かない。(新規作成の時だけ効く) その場合は、[Join group]で`my-staff-grp`に追加するか、ユーザを削除して作り直す。
+2. 一般社員として確認する。RPの画面(http://localhost:8222/)で`経費承認アプリ`を選んで[ログイン]し、Keycloakのログイン画面の[Google]を押して、Googleでログインする。
+    - [取得したトークンの中身]のロールに、`my-staff-role`が入っている。
+    - `GET 承認待ちの一覧`を押す。→ **403**。ロール`my-manager-role`が無い。
+3. 昇進させる。管理画面で、[Users] > 該当のユーザ > [Groups] > [Join group]を押し、`my-manager-grp`に追加する。
+    - `my-manager-role`は`my-staff-role`を含むため、`my-staff-grp`は外さなくてよい。
+4. ロールはトークンの発行時に決まるため、RPの[ログアウト]を押し、もう一度Googleでログインする。
+    - [取得したトークンの中身]のロールに、`my-manager-role`と、含まれる`my-staff-role`が入っている。
+    - `GET 承認待ちの一覧`を押す。→ **200**。
+5. (補足)IdPごとに、最初に入れるグループを変えたいときは、[Identity providers] > [google] > [Mappers] > [Add mapper]で、`Hardcoded Group`を使う。
+    - これも、これから作られるユーザにだけ効く。
 
 #### 5. (発展)確認ポイント
 
