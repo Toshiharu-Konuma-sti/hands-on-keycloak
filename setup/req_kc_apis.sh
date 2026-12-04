@@ -164,27 +164,20 @@ call_get_client_scopes()
 # $3: realm's name
 # $4: client id to create newlly
 # $5: redirect URL
-# $6: flag of 'consentRequired' (This is a flag whether to display the consent screen or not.)
-# $7: (optional) client's display name. Without it, the client id is displayed on the consent screen.
-# $8: (optional) login theme's name for this client. Without it, the realm's login theme is used.
-# $9: (optional) client's description. It is displayed in the admin console's client list.
+# $6: flag of 'serviceAccountsEnabled' (This is a flag whether to enable the service account. It is needed for the client credentials grant.)
+# $7: flag of 'consentRequired' (This is a flag whether to display the consent screen or not.)
+# $8: client's display name. It is displayed on the consent screen.
+# $9: client's description. It is displayed in the admin console's client list.
+# $10: (optional) login theme's name for this client. Without it, the realm's login theme is used.
 call_create_client()
 {
 	REDIRCT=$(echo $5 | sed -e 's/,/","/g')
 	WEB_ORG=$(echo $5 | sed -E 's/^.*(http|https)(:\/\/)([^/]+).*/\1\2\3/g')
-	NAME_JSON=""
-	if [ -n "$7" ]; then
-		NAME_JSON="\"name\": \"$7\", "
-	fi
 	THEME_JSON=""
-	if [ -n "$8" ]; then
-		THEME_JSON=", \"login_theme\": \"$8\""
+	if [ -n "${10}" ]; then
+		THEME_JSON=", \"login_theme\": \"${10}\""
 	fi
-	DESC_JSON=""
-	if [ -n "$9" ]; then
-		DESC_JSON="\"description\": \"$9\", "
-	fi
-	JSON="{\"clientId\": \"$4\", ${NAME_JSON}${DESC_JSON}\"enabled\": true, \"secret\": \"app-secret\", \"redirectUris\": [\"$REDIRCT\"], \"webOrigins\": [\"$WEB_ORG\"], \"publicClient\": false, \"consentRequired\": $6, \"fullScopeAllowed\": true, \"attributes\": {\"post.logout.redirect.uris\": \"+\"${THEME_JSON}}}"
+	JSON="{\"clientId\": \"$4\", \"name\": \"$8\", \"description\": \"$9\", \"serviceAccountsEnabled\": $6, \"enabled\": true, \"secret\": \"app-secret\", \"redirectUris\": [\"$REDIRCT\"], \"webOrigins\": [\"$WEB_ORG\"], \"publicClient\": false, \"consentRequired\": $7, \"fullScopeAllowed\": true, \"attributes\": {\"post.logout.redirect.uris\": \"+\"${THEME_JSON}}}"
 
 	curl -v POST \
 		"$1/admin/realms/$3/clients" \
