@@ -18,13 +18,8 @@ JSON_CLT=$(call_get_clients $KC_URL $AC_TOKEN $MY_REALM)
 echo "\n### START: Get client scopes ##########"
 JSON_SCP=$(call_get_client_scopes $KC_URL $AC_TOKEN $MY_REALM)
 
-echo "\n### START: Assign client scope to client(app-cli-lab) ##########"
-run_assign_def_client_scope_to_client \
-	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "read:my-scope"
-run_assign_def_client_scope_to_client \
-	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "write:my-scope"
 echo "\n### START: Assign client scope to client of demo app ##########"
-# 経費申請アプリ: 一覧(read)は常に、申請(write)は要求したときだけ。承認(approve)は割り当てない
+# 経費申請アプリ: 一覧(read)は常に、申請(write)は要求したときだけ
 run_assign_def_client_scope_to_client \
 	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-expense-claim" "expenses:read"
 run_assign_opt_client_scope_to_client \
@@ -34,5 +29,11 @@ run_assign_def_client_scope_to_client \
 	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-expense-approval" "expenses:read"
 run_assign_opt_client_scope_to_client \
 	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-expense-approval" "expenses:approve"
+
+echo "\n### START: Assign client scope to client(app-cli-lab) ##########"
+run_assign_def_client_scope_to_client \
+	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "read:my-scope"
+run_assign_def_client_scope_to_client \
+	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "write:my-scope"
 
 call_show_finish_banner

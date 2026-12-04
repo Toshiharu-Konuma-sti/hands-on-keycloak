@@ -486,7 +486,7 @@ RSの各APIは、次の条件で許可を判断する。(`ExpenseController`の`
 | `POST /apis/expenses/{id}/approve`   | スコープ `expenses:approve` **かつ** ロール `my-director-role`(部長のみ)(経費の承認)       |
 | `GET  /apis/expenses/approved`       | スコープ `expenses:read` **かつ** ロール `my-manager-role`(課長以上)(承認済みの一覧) |
 
-- RSは、`aud`(宛先)に`expense-api`を含むトークンだけを受け付ける。宛先が違うトークンは401になる。
+- RSは、`aud`(宛先)に`api-expense`を含むトークンだけを受け付ける。宛先が違うトークンは401になる。
 - 経費のデータはRSのメモリ上にあり、初期データは3件(staff.siosの2件、taro.siosの1件、いずれも申請中)。RSを再起動すると初期状態に戻る。
 
 #### 体験1: ログインして、トークンの中身を見る
@@ -500,7 +500,7 @@ RSの各APIは、次の条件で許可を判断する。(`ExpenseController`の`
 4. 同意画面で、RPが要求している内容(「経費申請アプリ (app-expense-claim)へのアクセスを許可」と、「経費の参照 (expenses:read)」などのスコープ)を確認して[Yes]を押す。(スコープは「アプリに許すこと」)
 5. RPに戻ったら、画面の以下を見る。
     - ページのタイトルが`Relying Party (RP)：経費申請アプリ`になり、背景が薄い緑になる。このRPが、経費申請アプリとして振る舞っている。(経費承認アプリでログインすると、背景は薄い黄色になる)
-    - [取得したトークンの中身]: ユーザー、メール、スコープ(`expenses:read`)、ロール(`my-staff-role`)、宛先(`expense-api`)
+    - [取得したトークンの中身]: ユーザー、メール、スコープ(`expenses:read`)、ロール(`my-staff-role`)、宛先(`api-expense`)
     - [通信のトレース]: 1〜4の各ステップの通信内容。
       認可リクエスト → codeを持って戻る → codeをトークンに交換 → IDトークンの検証
 
