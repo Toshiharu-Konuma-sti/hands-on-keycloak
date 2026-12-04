@@ -25,5 +25,7 @@ run_assign_user_to_group \
 	$KC_URL $AC_TOKEN $MY_REALM "$JSON_GRP" "$JSON_USR" "my-manager-grp" "taro.sios"
 run_assign_user_to_group \
 	$KC_URL $AC_TOKEN $MY_REALM "$JSON_GRP" "$JSON_USR" "my-director-grp" "boss.sios"
+run_assign_user_to_group \
+	$KC_URL $AC_TOKEN $MY_REALM "$JSON_GRP" "$JSON_USR" "my-staff-grp" "otp.sios"
 
 call_show_finish_banner

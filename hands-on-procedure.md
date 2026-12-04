@@ -60,7 +60,7 @@
 
 - `handson`レルムは「Verify email」が有効で、SMTPはMaildevに向けてある。(Admin Consoleの[Realm settings] > [Login] / [Email]タブ)
   自己登録したユーザには確認メールが送信されるので、Maildevで開いてリンクをクリックする。
-  初期ユーザ(下記3名)はメール確認済みで作成される。
+  初期ユーザ(下記4名)はメール確認済みで作成される。
 
 - 連携後にログインするKeycloakのユーザ(`handson`レルム)。
 
@@ -69,6 +69,7 @@
     | staff.sios  | staff.sios  | 一般社員 | my-staff-role                                                   |
     | taro.sios   | taro.sios   | 課長   | my-manager-role (my-staff-roleを含む)                           |
     | boss.sios   | boss.sios   | 部長   | my-director-role (my-manager-roleとmy-staff-roleを含む)             |
+    | otp.sios    | otp.sios    | 一般社員 | my-staff-role (多要素認証(TOTP)を体験する専用。最初のログインでTOTPの登録を求められる) |
 
     上位のロールは下位のロールを含む(複合ロール)。トークンには、含まれるロールもすべて展開されて入る。
 

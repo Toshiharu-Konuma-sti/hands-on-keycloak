@@ -458,16 +458,21 @@ call_assign_composite_role_to_role()
 # $3: realm's name
 # $4: user's name to create newlly
 # $5: user's password to create newlly
+# $6: (optional) a required action to set on the user (e.g. CONFIGURE_TOTP). The user has to do it at the next login.
 call_create_user()
 {
 	NAME_F=$(echo "$4" | sed -e "s/\..*//")
 	NAME_L=$(echo "$4" | sed -e "s/.*\.//")
+	REQ_JSON=""
+	if [ -n "$6" ]; then
+		REQ_JSON=", \"requiredActions\": [\"$6\"]"
+	fi
 
 	curl -v POST \
 		"$1/admin/realms/$3/users" \
 		-H "Authorization: Bearer $2" \
 		-H "Content-Type: application/json" \
-		-d "{\"username\": \"$4\", \"firstName\": \"$NAME_F\", \"lastName\": \"$NAME_L\", \"email\": \"$4@example.com\", \"enabled\": true, \"emailVerified\": true, \"credentials\": [{\"type\": \"password\", \"value\": \"$5\", \"temporary\": false}]}"
+		-d "{\"username\": \"$4\", \"firstName\": \"$NAME_F\", \"lastName\": \"$NAME_L\", \"email\": \"$4@example.com\", \"enabled\": true, \"emailVerified\": true, \"credentials\": [{\"type\": \"password\", \"value\": \"$5\", \"temporary\": false}]${REQ_JSON}}"
 }
 # }}}
 
