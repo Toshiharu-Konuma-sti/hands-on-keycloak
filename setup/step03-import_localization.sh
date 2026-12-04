@@ -12,8 +12,7 @@ call_show_start_banner
 echo "\n### START: Get Access Token ##########"
 AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAME} ${KC_BOOTSTRAP_ADMIN_PASSWORD})
 
-# 同意画面に表示する、アプリ名とスコープ名の日英の文言。
-# step04(スコープ)とstep06(クライアント)から、このキーを ${キー} の形式で参照する。
+# 同意画面に表示する、アプリ名とスコープ名の日英の文言（クライアントとスコープが参照）
 echo "\n### START: Register message texts for the consent screen ##########"
 call_import_localization $KC_URL $AC_TOKEN $MY_REALM "ja" '{
 	"client_app_cli_lab": "CLI実演アプリ (app-cli-lab)",
