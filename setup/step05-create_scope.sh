@@ -14,9 +14,9 @@ AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAM
 echo "\n### START: Create client scopes ##########"
 # 同意画面の文言は、Localization登録したキー(${...})を渡す。表示は日英で切り替わる
 # 説明(description)は、管理コンソールのクライアントスコープ一覧で用途が分かるよう設定する
-call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "read:my-scope" "" \
+call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "cli-lab:read" "" \
 	"CLIハンズオン(app-cli-lab)用の参照スコープ。audにapp-cli-labを加える"
-call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "write:my-scope" "" \
+call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "cli-lab:write" "" \
 	"CLIハンズオン(app-cli-lab)用の更新スコープ。audにapp-cli-labを加える"
 call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:read" '${scope_expenses_read}' \
 	"経費の参照スコープ。経費精算API(api-expense)宛てのaudを加える"

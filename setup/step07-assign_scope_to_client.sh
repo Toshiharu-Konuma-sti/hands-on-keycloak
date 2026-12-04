@@ -32,8 +32,8 @@ run_assign_opt_client_scope_to_client \
 
 echo "\n### START: Assign client scope to client(app-cli-lab) ##########"
 run_assign_def_client_scope_to_client \
-	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "read:my-scope"
+	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "cli-lab:read"
 run_assign_def_client_scope_to_client \
-	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "write:my-scope"
+	$KC_URL $AC_TOKEN $MY_REALM "$JSON_CLT" "$JSON_SCP" "app-cli-lab" "cli-lab:write"
 
 call_show_finish_banner

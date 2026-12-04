@@ -16,8 +16,8 @@ echo "\n### START: Get client scopes ##########"
 JSON_SCP=$(call_get_client_scopes $KC_URL $AC_TOKEN $MY_REALM)
 
 echo "\n### START: Map an audience to a client scopes ##########"
-run_assign_audience_to_client_scope $KC_URL $AC_TOKEN $MY_REALM "$JSON_SCP" "read:my-scope" "app-cli-lab"
-run_assign_audience_to_client_scope $KC_URL $AC_TOKEN $MY_REALM "$JSON_SCP" "write:my-scope" "app-cli-lab"
+run_assign_audience_to_client_scope $KC_URL $AC_TOKEN $MY_REALM "$JSON_SCP" "cli-lab:read" "app-cli-lab"
+run_assign_audience_to_client_scope $KC_URL $AC_TOKEN $MY_REALM "$JSON_SCP" "cli-lab:write" "app-cli-lab"
 # 経費精算API(Resource Server)宛てのトークンにする。audに`api-expense`が入る
 run_assign_audience_to_client_scope $KC_URL $AC_TOKEN $MY_REALM "$JSON_SCP" "expenses:read" "api-expense"
 run_assign_audience_to_client_scope $KC_URL $AC_TOKEN $MY_REALM "$JSON_SCP" "expenses:write" "api-expense"
