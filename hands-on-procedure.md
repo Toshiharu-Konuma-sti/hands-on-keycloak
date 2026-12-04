@@ -486,7 +486,8 @@ RSの各APIは、次の条件で許可を判断する。(`ExpenseController`の`
 | `POST /apis/expenses/{id}/approve`   | スコープ `expenses:approve` **かつ** ロール `my-director-role`(部長のみ)(経費の承認)       |
 | `GET  /apis/expenses/approved`       | スコープ `expenses:read` **かつ** ロール `my-manager-role`(課長以上)(承認済みの一覧) |
 
-- RSは、`aud`(宛先)に`api-expense`を含むトークンだけを受け付ける。宛先が違うトークンは401になる。
+- RSは、`aud`(宛先)に`api-expense`(経費API)か`api-cli-lab`(CLI実演用API)を含むトークンだけを受け付ける。宛先が違うトークンは401になる。
+- `GET /apis/cli-lab/hello`は、CLIの実演で叩くための単純なAPI。スコープ`cli-lab:read`だけで許可し、経費のスコープ・ロールとは独立している。
 - 経費のデータはRSのメモリ上にあり、初期データは3件(staff.siosの2件、taro.siosの1件、いずれも申請中)。RSを再起動すると初期状態に戻る。
 
 #### 体験1: ログインして、トークンの中身を見る

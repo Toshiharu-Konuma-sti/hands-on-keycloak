@@ -155,6 +155,27 @@ class AccessControlTests {
 	}
 
 	@Test
+	void cliLabHello_needsOnlyCliLabReadScope() throws Exception {
+		mvc.perform(get("/apis/cli-lab/hello").with(token("taro.sios", "SCOPE_cli-lab:read")))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.message").value("Hello, taro.sios!"))
+			.andExpect(jsonPath("$.echo.scopes").exists());
+	}
+
+	@Test
+	void cliLabHelloWithoutScope_403() throws Exception {
+		// 経費のスコープでは、CLI実演用のAPIは叩けない
+		mvc.perform(get("/apis/cli-lab/hello").with(token("taro.sios", "SCOPE_expenses:read", "ROLE_my-manager-role")))
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void cliLabScope_cannotCallExpenseApi_403() throws Exception {
+		mvc.perform(get("/apis/expenses").with(token("taro.sios", "SCOPE_cli-lab:read", "ROLE_my-staff-role")))
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
 	void approveAsManager_403() throws Exception {
 		// 課長は一覧は見られるが、承認はできない
 		mvc.perform(post("/apis/expenses/1/approve").with(csrf())

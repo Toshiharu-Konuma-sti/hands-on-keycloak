@@ -26,6 +26,8 @@ call_create_client $KC_URL $AC_TOKEN $MY_REALM "app-cli-lab" $REDIRECT false \
 echo "\n### START: Create clients for Audience Mapper ##########"
 call_create_client $KC_URL $AC_TOKEN $MY_REALM "api-expense" "" false \
 	'${client_api_expense}' "" "経費精算API(Resource Server)の宛先(aud)を表すクライアント。ログインには使わず、スコープのAudienceマッパーが参照する"
+call_create_client $KC_URL $AC_TOKEN $MY_REALM "api-cli-lab" "" false \
+	'${client_api_cli_lab}' "" "CLIハンズオン用API(Resource Server)の宛先(aud)を表すクライアント。経費APIとは別の宛先。ログインには使わず、スコープのAudienceマッパーが参照する"
 
 echo "\n### START: Get clients ##########"
 call_get_clients $KC_URL $AC_TOKEN $MY_REALM
