@@ -14,9 +14,13 @@ AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAM
 
 echo "\n### START: Create realm rols ##########"
 # 一般社員 < 課長 < 部長 の3段階
-call_create_realm_role $KC_URL $AC_TOKEN $MY_REALM "my-staff-role"
-call_create_realm_role $KC_URL $AC_TOKEN $MY_REALM "my-manager-role"
-call_create_realm_role $KC_URL $AC_TOKEN $MY_REALM "my-director-role"
+# 説明(description)は、管理コンソールのレルムロール一覧で用途が分かるよう設定する
+call_create_realm_role $KC_URL $AC_TOKEN $MY_REALM "my-staff-role" \
+	"一般社員のロール。自分の経費の参照・申請ができる"
+call_create_realm_role $KC_URL $AC_TOKEN $MY_REALM "my-manager-role" \
+	"課長のロール。一般社員の権限に加え、承認待ち・承認済みの一覧を参照できる(複合ロール)"
+call_create_realm_role $KC_URL $AC_TOKEN $MY_REALM "my-director-role" \
+	"部長のロール。課長の権限に加え、経費を承認できる(複合ロール)"
 
 echo "\n### START: Get realm roles ##########"
 JSON_ROL=$(call_get_realm_roles $KC_URL $AC_TOKEN $MY_REALM)

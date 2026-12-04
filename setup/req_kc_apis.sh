@@ -122,8 +122,13 @@ call_import_localization()
 # $3: realm's name
 # $4: scope's name to create newlly
 # $5: (optional) text for the consent screen. Without it, the scope's name is displayed.
+# $6: (optional) scope's description. It is displayed in the admin console's client scope list.
 call_create_client_scope()
 {
+	DESC_JSON=""
+	if [ -n "$6" ]; then
+		DESC_JSON="\"description\": \"$6\", "
+	fi
 	CONSENT_ATTR=""
 	if [ -n "$5" ]; then
 		CONSENT_ATTR=", \"display.on.consent.screen\": true, \"consent.screen.text\": \"$5\""
@@ -133,7 +138,7 @@ call_create_client_scope()
 		"$1/admin/realms/$3/client-scopes" \
 		-H "Authorization: Bearer $2" \
 		-H "Content-Type: application/json" \
-		-d "{\"name\": \"$4\", \"protocol\": \"openid-connect\", \"attributes\": {\"include.in.token.scope\": true${CONSENT_ATTR}}}"
+		-d "{\"name\": \"$4\", ${DESC_JSON}\"protocol\": \"openid-connect\", \"attributes\": {\"include.in.token.scope\": true${CONSENT_ATTR}}}"
 }
 # }}}
 
@@ -362,13 +367,19 @@ call_get_groups()
 # $2: access token
 # $3: realm's name
 # $4: role's name to create newlly
+# $5: (optional) role's description. It is displayed in the admin console's realm role list.
 call_create_realm_role()
 {
+	DESC_JSON=""
+	if [ -n "$5" ]; then
+		DESC_JSON=", \"description\": \"$5\""
+	fi
+
 	curl -v POST \
 		"$1/admin/realms/$3/roles" \
 		-H "Authorization: Bearer $2" \
 		-H "Content-Type: application/json" \
-		-d "{\"name\": \"$4\"}"
+		-d "{\"name\": \"$4\"${DESC_JSON}}"
 }
 # }}}
 

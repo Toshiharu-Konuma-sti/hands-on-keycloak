@@ -12,12 +12,18 @@ echo "\n### START: Get Access Token ##########"
 AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAME} ${KC_BOOTSTRAP_ADMIN_PASSWORD})
 
 echo "\n### START: Create client scopes ##########"
-call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "read:my-scope"
-call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "write:my-scope"
 # 同意画面の文言は、Localization登録したキー(${...})を渡す。表示は日英で切り替わる
-call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:read" '${scope_expenses_read}'
-call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:write" '${scope_expenses_write}'
-call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:approve" '${scope_expenses_approve}'
+# 説明(description)は、管理コンソールのクライアントスコープ一覧で用途が分かるよう設定する
+call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "read:my-scope" "" \
+	"CLIハンズオン(app-cli-lab)用の参照スコープ。audにapp-cli-labを加える"
+call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "write:my-scope" "" \
+	"CLIハンズオン(app-cli-lab)用の更新スコープ。audにapp-cli-labを加える"
+call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:read" '${scope_expenses_read}' \
+	"経費の参照スコープ。経費精算API(api-expense)宛てのaudを加える"
+call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:write" '${scope_expenses_write}' \
+	"経費の申請スコープ。経費精算API(api-expense)宛てのaudを加える"
+call_create_client_scope $KC_URL $AC_TOKEN $MY_REALM "expenses:approve" '${scope_expenses_approve}' \
+	"経費の承認スコープ。経費精算API(api-expense)宛てのaudを加える"
 
 echo "\n### START: Get client scopes ##########"
 call_get_client_scopes $KC_URL $AC_TOKEN $MY_REALM
