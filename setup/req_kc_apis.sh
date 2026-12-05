@@ -162,7 +162,7 @@ call_get_client_scopes()
 # $1: Admin REST API Host
 # $2: access token
 # $3: realm's name
-# $4: client id to create newlly
+# $4: client id to create newlly. The client's secret is "{client id}-secret".
 # $5: redirect URL
 # $6: flag of 'serviceAccountsEnabled' (This is a flag whether to enable the service account. It is needed for the client credentials grant.)
 # $7: flag of 'consentRequired' (This is a flag whether to display the consent screen or not.)
@@ -177,7 +177,7 @@ call_create_client()
 	if [ -n "${10}" ]; then
 		THEME_JSON=", \"login_theme\": \"${10}\""
 	fi
-	JSON="{\"clientId\": \"$4\", \"name\": \"$8\", \"description\": \"$9\", \"serviceAccountsEnabled\": $6, \"enabled\": true, \"secret\": \"app-secret\", \"redirectUris\": [\"$REDIRCT\"], \"webOrigins\": [\"$WEB_ORG\"], \"publicClient\": false, \"consentRequired\": $7, \"fullScopeAllowed\": true, \"attributes\": {\"post.logout.redirect.uris\": \"+\"${THEME_JSON}}}"
+	JSON="{\"clientId\": \"$4\", \"name\": \"$8\", \"description\": \"$9\", \"serviceAccountsEnabled\": $6, \"enabled\": true, \"secret\": \"${4}-secret\", \"redirectUris\": [\"$REDIRCT\"], \"webOrigins\": [\"$WEB_ORG\"], \"publicClient\": false, \"consentRequired\": $7, \"fullScopeAllowed\": true, \"attributes\": {\"post.logout.redirect.uris\": \"+\"${THEME_JSON}}}"
 
 	curl -v POST \
 		"$1/admin/realms/$3/clients" \

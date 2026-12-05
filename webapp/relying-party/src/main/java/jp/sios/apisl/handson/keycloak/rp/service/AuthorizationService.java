@@ -143,7 +143,7 @@ public class AuthorizationService {
 		form.add("code", code);
 		form.add("redirect_uri", redirectUri);
 		form.add("client_id", clientId);
-		form.add("client_secret", props.clientSecret());
+		form.add("client_secret", props.clientSecrets().get(clientId));
 		form.add("code_verifier", store.verifier());
 
 		String tokenEndpoint = props.keycloak().serverUrl() + TOKEN_PATH;
