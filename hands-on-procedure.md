@@ -399,6 +399,11 @@ Keycloakのレルムロールは、アクセストークンの`realm_access.role
 - Keycloak管理画面 > Clients > grafana > [Client scopes] > [Evaluate] で、ユーザを指定して生成されるアクセストークン/IDトークン/UserInfoの中身を確認する。
 - http://localhost:8080/realms/handson/.well-known/openid-configuration で、Auth/Token/UserInfoの各エンドポイントを確認する。
 - Keycloakのユーザからレルムロール(またはグループ)を外し、再ログイン後のGrafanaのロールが変わることを確認する。
+- Grafanaが受け取ったIDトークンの中身は、`container/.env-grafana`の`GF_LOG_FILTERS=oauth.generic_oauth:debug`(設定済み)により、
+  `docker logs grafana`に出力される。(ログイン時に`id_token`などを含むデバッグログが出る)
+  ※このデバッグログはトークンを含むため、学習用途に限る。
+  ※`.env-grafana`を変更した場合は、コンテナの再作成(`docker compose up -d --force-recreate grafana`)が必要。
+    Grafanaにはボリュームが無いため、再作成すると管理画面(Generic OAuth)で設定した内容は消える。再度「2.」「4.」の設定をやり直すこと。
 
 #### トラブルシュート
 
