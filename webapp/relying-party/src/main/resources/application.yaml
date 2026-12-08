@@ -1,0 +1,30 @@
+server:
+  port: 8222
+  servlet:
+    session:
+      # 初回アクセス時に、URLへ ;jsessionid=... が付かないようにする
+      tracking-modes: cookie
+
+spring:
+  application:
+    name: apisl.handson.keycloak.rp
+  web:
+    resources:
+      chain:
+        # app.jsやstyle.cssのURLに内容のハッシュを付け、更新時にブラウザの古いキャッシュが使われないようにする
+        strategy:
+          content:
+            enabled: true
+            paths: /**
+
+handson:
+  keycloak:
+    # ブラウザが開くURLと、このアプリ(コンテナ)が直接呼ぶURLは、ホスト名が異なる
+    browser-url: http://localhost:8080/realms/handson
+    server-url: http://keycloak:8080/realms/handson
+  resource-server-url: http://resource-server:8111
+  redirect-uri: http://localhost:8222/callback
+  # クライアントIDごとのシークレット(Keycloak側のクライアントに設定した値)
+  client-secrets:
+    app-expense-claim: app-expense-claim-secret
+    app-expense-approval: app-expense-approval-secret

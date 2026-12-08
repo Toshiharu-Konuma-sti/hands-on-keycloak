@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title th:text="${currentApp != null ? 'Relying Party (RP)：' + currentApp.label() : 'Relying Party (RP)'}">Relying Party (RP)</title>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:attr="data-app=${currentApp != null ? currentApp.id() : ''}">
+
+<header class="app-header">
+<h1>Relying Party (RP)<span th:if="${currentApp != null}" th:text="'：' + ${currentApp.label()}"></span></h1>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+<nav class="menu" th:if="${loggedIn}">
+	<p class="side-title">メニュー</p>
+	<a href="#token">取得したトークンの中身</a>
+	<a href="#api">APIをリクエスト</a>
+	<a href="#trace-section">通信のトレース</a>
+</nav>
+<section class="login">
+	<p class="side-title" th:text="${loggedIn ? 'ログイン中' : 'ログイン'}">ログイン</p>
+	<p class="status">
+		<b th:if="${currentApp != null}" th:text="${currentApp.label()}"></b>
+		<b class="prompt" th:unless="${currentApp != null}">アプリを選んでログイン</b>
+	</p>
+	<details open>
+		<summary th:text="${loggedIn ? 'アプリを切替えてログイン' : 'アプリを選ぶ'}">アプリを選ぶ</summary>
+		<form method="post" th:action="@{/login}">
+			<div class="app-select">
+				<p>
+					<span class="note">アプリ(client_id)</span>
+					<label th:each="c, it : ${clients}">
+						<input type="radio" name="client" required th:value="${c.id()}" th:checked="${c.id() == selectedClient}"> <span class="client-name"><span th:text="${c.label()}"></span> <span class="client-id" th:text="'(' + ${c.id()} + ')'"></span></span>
+					</label>
+				</p>
+			</div>
+			<div>
+				<span class="note">追加で要求するOptionalスコープ</span>
+				<label th:each="s : ${optionalScopes}">
+					<input type="checkbox" name="scope" th:value="${s}" th:checked="${selectedScopes.contains(s)}"> <code th:text="${s}"></code>
+				</label>
+			</div>
+			<button type="submit">ログイン</button>
+		</form>
+	</details>
+	<div class="error" th:if="${loginError != null}">
+		<b th:if="${loggedIn}">新たなログインに失敗しました。元のログイン状態を維持しています。</b>
+		<b th:unless="${loggedIn}">ログインに失敗しました。</b>
+		<div>error: <code th:text="${loginError.error()}"></code></div>
+		<div th:if="${loginError.description() != null}">error_description: <code th:text="${loginError.description()}"></code></div>
+		<div th:if="${loginError.hint() != null}" th:text="${loginError.hint()}"></div>
+	</div>
+	<form method="post" th:action="@{/logout}" th:if="${loggedIn}">
+		<button type="submit" class="secondary">ログアウト</button>
+	</form>
+</section>
+</aside>
+
+<main class="content">
+<!-- IdP(Keycloak) → RP(この画面) → RS(Resource Server) の流れ。アクティブなアプリの経路を強調する -->
+<div class="flow-banner">
+<svg viewBox="0 0 900 96" role="img" aria-label="IdP(Keycloak) → RP(この画面) → RS(Resource Server) の流れ。矢印はAccess Tokenの流れを表す。"
+	th:attr="data-active=${currentApp != null ? currentApp.id() : ''}">
+	<defs>
+		<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto">
+			<path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+		</marker>
+	</defs>
+
+	<g class="node idp">
+		<rect x="10" y="20" width="140" height="56" rx="8"/>
+		<text x="80" y="43" class="name">IdP：Keycloak</text>
+		<text x="80" y="62" class="sub">ID Provider</text>
+	</g>
+
+	<g class="trunk">
+		<path d="M150,48 H260"/>
+		<path d="M650,48 H760" marker-end="url(#arrow)"/>
+		<g class="token">
+			<rect x="163" y="40" width="84" height="16" rx="8"/>
+			<text x="205" y="52">Access Token</text>
+		</g>
+		<g class="token">
+			<rect x="663" y="40" width="84" height="16" rx="8"/>
+			<text x="705" y="52">Access Token</text>
+		</g>
+	</g>
+
+	<g class="branch claim" th:classappend="${currentApp == null ? '' : (currentApp.id() == 'app-expense-claim' ? 'active' : 'inactive')}">
+		<path class="line" d="M260,48 V24 H290" marker-end="url(#arrow)"/>
+		<path class="line" d="M620,24 H650 V48"/>
+		<rect class="box" x="290" y="4" width="330" height="40" rx="8"/>
+		<text x="455" y="29" class="name">RP：経費申請アプリ <tspan class="sub">(app-expense-claim)</tspan></text>
+		<text x="610" y="17" class="badge">ACTIVE</text>
+	</g>
+
+	<g class="branch approval" th:classappend="${currentApp == null ? '' : (currentApp.id() == 'app-expense-approval' ? 'active' : 'inactive')}">
+		<path class="line" d="M260,48 V72 H290" marker-end="url(#arrow)"/>
+		<path class="line" d="M620,72 H650 V48"/>
+		<rect class="box" x="290" y="52" width="330" height="40" rx="8"/>
+		<text x="455" y="77" class="name">RP：経費承認アプリ <tspan class="sub">(app-expense-approval)</tspan></text>
+		<text x="610" y="65" class="badge">ACTIVE</text>
+	</g>
+
+	<g class="node rs">
+		<rect x="760" y="20" width="130" height="56" rx="8"/>
+		<text x="825" y="43" class="name">RS：Web API</text>
+		<text x="825" y="62" class="sub">Resource Server</text>
+	</g>
+</svg>
+</div>
+<ul class="note">
+	<li><b>目的</b>：<b>スコープ</b>（RP（アプリ）に許した操作）と、<b>ロール</b>（ユーザーに与えられた役割）が、RS（Web API）の実行結果にどう関わるかを体験する</li>
+	<li><b>題材</b>：「経費精算」（※ データはAPIの実行結果を確認するダミーであり、実際の業務管理は行わない）</li>
+	<li><b>操作</b>：アプリ（経費申請アプリ／経費承認アプリ）と、ユーザー（一般社員／課長／部長）を切り替えて、APIの実行結果を確認する</li>
+	<li><b>見るところ</b>：APIはスコープとロールを用いて実行許可を判断するため、成否（200 / 403）と拒否理由の実行結果を確認する</li>
+</ul>
+
+<details class="help" th:open="${!loggedIn}">
+	<summary>ログインの補足（スコープとユーザー＋ロール）</summary>
+	<p class="note tight">スコープ：</p>
+	<ul class="note">
+		<li><span class="tag">expenses:read</span> は default scope のため、追加要求しなくても常にトークンへ付与</li>
+		<li><span class="tag">expenses:write</span> / <span class="tag">expenses:approve</span> は optional scope のため、追加要求したときだけトークンへ付与</li>
+		<li>Keycloakのアプリ設定では、経費申請アプリへ <span class="tag">expenses:read</span>, <span class="tag">expenses:write</span> を、経費承認アプリへ <span class="tag">expenses:read</span>, <span class="tag">expenses:approve</span> を割り当て</li>
+		<li>アプリに割り当てていないスコープを要求すると、Keycloakがエラー(<code>invalid_scope</code>)で拒否</li>
+	</ul>
+	<p class="note tight">ログインするユーザー（パスワードはユーザー名と同じ）と、付与されるロール：</p>
+	<table class="note compact">
+		<tr><th>ユーザー</th><th>役職</th><th>付与されるロール(上位のロールは下位を含む)</th></tr>
+		<tr><td>staff.sios</td><td>一般社員</td><td><span class="tag role">my-staff-role</span></td></tr>
+		<tr><td>taro.sios</td><td>課長</td><td><span class="tag role">my-manager-role</span> + 一般社員のロール(<span class="tag role">my-staff-role</span>)</td></tr>
+		<tr><td>boss.sios</td><td>部長</td><td><span class="tag role">my-director-role</span> + 課長と一般社員のロール(<span class="tag role">my-manager-role</span>, <span class="tag role">my-staff-role</span>)</td></tr>
+	</table>
+</details>
+
+<section id="token" th:if="${loggedIn}">
+	<h2>1. 取得したトークンの中身</h2>
+	<table>
+		<tr><th>アプリ</th><th><code>azp</code></th><td th:text="${azp}"></td></tr>
+		<tr><th>スコープ</th><th><code>scope</code></th><td><span class="tag" th:each="s : ${scopes}" th:text="${s}"></span></td></tr>
+		<tr><th>宛先</th><th><code>aud</code></th><td><span class="tag" th:each="a : ${audience}" th:text="${a}"></span></td></tr>
+		<tr><th>ユーザー</th><th><code>preferred_username</code></th><td th:text="${username}"></td></tr>
+		<tr><th>メール</th><th><code>email</code></th><td th:text="${email}"></td></tr>
+		<tr><th>ロール</th><th><code>realm_access.roles</code></th><td><span class="tag role" th:each="r : ${roles}" th:text="${r}"></span></td></tr>
+	</table>
+	<details>
+		<summary>Access Token のペイロード</summary>
+		<p class="note">このTokenを得るための通信：<a class="trace-link" href="#step-auth-request">1. 認可リクエスト(要求したscopeはURLのパラメーター<code>scope</code>)</a> ／ <a class="trace-link" href="#step-token-exchange">3. codeをTokenに交換</a></p>
+		<pre th:text="${accessJson}"></pre>
+	</details>
+	<details>
+		<summary>ID Token のペイロード</summary>
+		<p class="note">このTokenを得るための通信：<a class="trace-link" href="#step-auth-request">1. 認可リクエスト(要求したscopeはURLのパラメーター<code>scope</code>)</a> ／ <a class="trace-link" href="#step-token-exchange">3. codeをTokenに交換</a></p>
+		<pre th:text="${idJson}"></pre>
+	</details>
+</section>
+
+<section id="api" th:if="${loggedIn}">
+	<h2>2. APIをリクエスト</h2>
+	<p class="note flush">セッションの Access Token が持つ権限：</p>
+	<ul class="token-summary">
+		<li>スコープ: <span class="tag" th:each="s : ${scopes}" th:text="${s}"></span></li>
+		<li>ロール: <span class="tag role" th:each="r : ${roles}" th:text="${r}"></span></li>
+	</ul>
+	<div class="api-list">
+		<th:block th:each="a, it : ${apis}">
+		<hr th:if="${it.index > 0 and apis[it.index - 1].group() != a.group()}">
+		<div class="api">
+			<form class="inline api-form" method="post" th:id="'api-form-' + ${it.index}" th:action="@{/call}">
+				<input type="hidden" name="method" th:value="${a.method()}">
+				<input type="hidden" name="path" th:value="${a.path()}">
+				<button type="submit" th:class="${'group-' + a.group()}" th:text="${a.label()}"></button>
+			</form>
+			<code th:unless="${a.needsId()}" th:text="${a.method() + ' ' + a.path()}"></code>
+			<code th:if="${a.needsId()}"><span th:text="${a.method() + ' ' + #strings.substringBefore(a.path(), '{id}')}"></span><input type="number" name="id" value="1" min="1" title="経費ID" th:attr="form='api-form-' + ${it.index}"><span th:text="${#strings.substringAfter(a.path(), '{id}')}"></span></code>
+			<span class="note rule" th:text="'必要な条件: ' + ${a.rule()}"></span>
+		</div>
+		</th:block>
+	</div>
+	<p class="note">ボタンの色は、主に使うアプリの目安。緑は経費申請アプリ向け、オレンジは経費承認アプリ向け、青は共通。どのボタンも、アプリに関係なく押せる。</p>
+	<div th:replace="~{fragments :: apiResult}"></div>
+</section>
+
+<section id="trace-section" th:if="${loggedIn or !steps.isEmpty()}">
+	<h2>通信のトレース</h2>
+	<div th:replace="~{fragments :: trace}"></div>
+</section>
+</main>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+
+</body>
+</html>
