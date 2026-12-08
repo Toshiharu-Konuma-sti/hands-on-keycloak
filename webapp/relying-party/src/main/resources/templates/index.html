@@ -38,7 +38,7 @@
 				</p>
 			</div>
 			<div>
-				<span class="note">追加で要求するoptionalスコープ</span>
+				<span class="note">追加で要求するOptionalスコープ</span>
 				<label th:each="s : ${optionalScopes}">
 					<input type="checkbox" name="scope" th:value="${s}" th:checked="${selectedScopes.contains(s)}"> <code th:text="${s}"></code>
 				</label>
