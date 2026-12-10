@@ -58,7 +58,7 @@ show_url()
  *   - Relying Party:   http://localhost:8222
  *   - Resource Server: http://localhost:8111/apis/whoami (needs an access token)
  *   - Maildev:         http://localhost:1080 (mails sent by Keycloak)
- *   - Google Cloud:    https://console.developers.google.com
+ *   - Google Cloud:    https://console.cloud.google.com
  ***********************************************************/
 
 EOS
