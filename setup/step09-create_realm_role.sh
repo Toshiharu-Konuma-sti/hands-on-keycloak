@@ -4,8 +4,8 @@ set -e
 CUR_DIR=$(cd $(dirname $0); pwd)
 . ${CUR_DIR}/common.sh
 . ${CUR_DIR}/custom.sh
-. $CUR_DIR/variables.sh
 . ${CUR_DIR}/keycloak_rest_api.sh
+. ${CUR_DIR}/variables.sh
 . ${CUR_DIR}/.env-keycloak
 
 call_show_start_banner
