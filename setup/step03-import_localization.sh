@@ -2,7 +2,7 @@
 set -e
 
 CUR_DIR=$(cd $(dirname $0); pwd)
-. $CUR_DIR/functions.sh
+. ${CUR_DIR}/common.sh
 . $CUR_DIR/variables.sh
 . $CUR_DIR/req_kc_apis.sh
 . ${CUR_DIR}/.env-keycloak
