@@ -2,19 +2,19 @@
 set -e
 
 CUR_DIR=$(cd $(dirname $0); pwd)
-. $CUR_DIR/functions.sh
-. $CUR_DIR/variables.sh
-. $CUR_DIR/req_kc_apis.sh
+. ${CUR_DIR}/common.sh
+. ${CUR_DIR}/keycloak_rest_api.sh
+. ${CUR_DIR}/variables.sh
 . ${CUR_DIR}/.env-keycloak
 
 call_show_start_banner
 
 echo "\n### START: Get Access Token ##########"
-AC_TOKEN=$(call_fetch_master_access_token ${KC_URL} ${KC_BOOTSTRAP_ADMIN_USERNAME} ${KC_BOOTSTRAP_ADMIN_PASSWORD})
+AC_TOKEN=$(call_fetch_master_access_token ${KC_HOSTNAME} ${KC_BOOTSTRAP_ADMIN_USERNAME} ${KC_BOOTSTRAP_ADMIN_PASSWORD})
 
 # 同意画面に表示する、アプリ名とスコープ名の日英の文言（クライアントとスコープが参照）
 echo "\n### START: Register message texts for the consent screen ##########"
-call_import_localization $KC_URL $AC_TOKEN $MY_REALM "ja" '{
+call_import_localization ${KC_HOSTNAME} $AC_TOKEN $MY_REALM "ja" '{
 	"client_app_cli_lab": "CLI実演アプリ (app-cli-lab)",
 	"client_api_expense": "経費精算API (api-expense)",
 	"client_api_cli_lab": "CLI実演用API (api-cli-lab)",
@@ -24,7 +24,7 @@ call_import_localization $KC_URL $AC_TOKEN $MY_REALM "ja" '{
 	"scope_expenses_write": "経費の申請 (expenses:write)",
 	"scope_expenses_approve": "経費の承認 (expenses:approve)"
 }'
-call_import_localization $KC_URL $AC_TOKEN $MY_REALM "en" '{
+call_import_localization ${KC_HOSTNAME} $AC_TOKEN $MY_REALM "en" '{
 	"client_app_cli_lab": "CLI Lab App (app-cli-lab)",
 	"client_api_expense": "Expense API (api-expense)",
 	"client_api_cli_lab": "CLI Lab API (api-cli-lab)",
