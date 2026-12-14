@@ -81,7 +81,7 @@ call_create_realm()
 		"$1/admin/realms" \
 		-H "Authorization: Bearer $2" \
 		-H "Content-Type: application/json" \
-		-d "{\"realm\": \"$3\", \"enabled\": true, \"accessTokenLifespan\": 1800, \"internationalizationEnabled\": true, \"registrationAllowed\": true, \"rememberMe\": true, \"resetPasswordAllowed\": true, \"verifyEmail\": true, \"smtpServer\": {\"host\": \"maildev\", \"port\": \"1025\", \"from\": \"noreply@example.com\"}, \"supportedLocales\": [\"ja\", \"en\"]}"
+		-d "{\"realm\": \"$3\", \"enabled\": true, \"accessTokenLifespan\": 1800, \"internationalizationEnabled\": true, \"registrationAllowed\": true, \"rememberMe\": true, \"resetPasswordAllowed\": true, \"verifyEmail\": true, \"webAuthnPolicyPasswordlessPasskeysEnabled\": true, \"smtpServer\": {\"host\": \"maildev\", \"port\": \"1025\", \"from\": \"noreply@example.com\"}, \"supportedLocales\": [\"ja\", \"en\"]}"
 }
 # }}}
 
@@ -451,7 +451,7 @@ call_assign_composite_role_to_role()
 # $3: realm's name
 # $4: user's name to create newlly
 # $5: user's password to create newlly
-# $6: (optional) a required action to set on the user (e.g. CONFIGURE_TOTP). The user has to do it at the next login.
+# $6: (optional) a required action to set on the user (e.g. CONFIGURE_TOTP or webauthn-register-passwordless). The user has to do it at the next login.
 call_create_user()
 {
 	NAME_F=$(echo "$4" | sed -e "s/\..*//")
