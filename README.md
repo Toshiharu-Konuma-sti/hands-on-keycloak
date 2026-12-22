@@ -14,7 +14,7 @@
 ## 📖 Overview
 
 This repository is a comprehensive starter kit designed for hands-on learning of **Keycloak as an Identity Provider (IdP)**.  
-By leveraging Docker Compose, you can instantly spin up a full SSO environment on your local machine to experiment with SAML-based and OIDC-based single sign-on, scope/role-based access control for APIs with OAuth 2.0, multi-factor authentication (TOTP), and identity federation with an external identity provider.
+By leveraging Docker Compose, you can instantly spin up a full SSO environment on your local machine to experiment with SAML-based and OIDC-based single sign-on, scope/role-based access control for APIs with OAuth 2.0, multi-factor authentication (TOTP), passwordless passkey authentication, and identity federation with an external identity provider.
 
 The Keycloak `handson` realm (clients, scopes, groups, realm roles, and users) is provisioned by a set of scripts that call the Keycloak Admin REST API, so you can focus on the integration itself.
 
@@ -26,4 +26,3 @@ The Keycloak `handson` realm (clients, scopes, groups, realm roles, and users) i
 - **Relying Party (Spring Boot)**: Sample web application (expense claim / approval) that logs in with the Authorization Code Flow and calls APIs with an access token.
 - **Resource Server (Spring Boot)**: Sample REST API that validates JWT access tokens and controls access by scopes and roles.
 - **Maildev**: Development SMTP server to receive and inspect the emails sent by Keycloak (e.g., email verification).
-- **Google Cloud (OAuth)**: External identity provider used to practice identity federation (social login).

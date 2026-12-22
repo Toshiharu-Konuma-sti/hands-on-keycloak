@@ -27,6 +27,9 @@ call_create_user ${KC_HOSTNAME} $AC_TOKEN $MY_REALM $USER_NM $PASSWD
 USER_NM="otp.sios"
 PASSWD=$USER_NM
 call_create_user ${KC_HOSTNAME} $AC_TOKEN $MY_REALM $USER_NM $PASSWD "CONFIGURE_TOTP"
+USER_NM="passkey.sios"
+PASSWD=$USER_NM
+call_create_user ${KC_HOSTNAME} $AC_TOKEN $MY_REALM $USER_NM $PASSWD "webauthn-register-passwordless"
 
 echo "\n### START: Get users ##########"
 call_get_users ${KC_HOSTNAME} $AC_TOKEN $MY_REALM
