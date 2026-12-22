@@ -26,4 +26,3 @@ The Keycloak `handson` realm (clients, scopes, groups, realm roles, and users) i
 - **Relying Party (Spring Boot)**: Sample web application (expense claim / approval) that logs in with the Authorization Code Flow and calls APIs with an access token.
 - **Resource Server (Spring Boot)**: Sample REST API that validates JWT access tokens and controls access by scopes and roles.
 - **Maildev**: Development SMTP server to receive and inspect the emails sent by Keycloak (e.g., email verification).
-- **Google Cloud (OAuth)**: External identity provider used to practice identity federation (social login).
