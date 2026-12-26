@@ -2,6 +2,7 @@ services:
 
   keycloak:
     container_name: keycloak
+    hostname: keycloak
     image: quay.io/keycloak/keycloak:26.8
     command: start-dev
     env_file:
@@ -25,6 +26,7 @@ services:
   # Keycloakが送信するメール(宛先ドメイン問わず)をすべて受信して、Web UIで確認できる開発用SMTPサーバ
   maildev:
     container_name: maildev
+    hostname: maildev
     image: maildev/maildev:2.2.1
     networks:
       - external
@@ -34,6 +36,7 @@ services:
 
   nextcloud:
     container_name: nextcloud
+    hostname: nextcloud
     image: nextcloud:34.0.3
     env_file:
       - .env-nextcloud
@@ -51,6 +54,7 @@ services:
 
   grafana:
     container_name: grafana
+    hostname: grafana
     image: grafana/grafana:13.0.1
     env_file:
       - .env-grafana
@@ -70,6 +74,7 @@ services:
 
   resource-server:
     container_name: resource-server
+    hostname: resource-server
     image: eclipse-temurin:21
     networks:
       - external
@@ -87,6 +92,7 @@ services:
 
   relying-party:
     container_name: relying-party
+    hostname: relying-party
     image: eclipse-temurin:21
     networks:
       - external
